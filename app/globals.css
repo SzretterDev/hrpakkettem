@@ -1,26 +1,180 @@
+/* 
+  Tailwind CSS v4 uses new at-rules like @theme, @custom-variant, and @apply
+  These are valid Tailwind v4 syntax - CSS linter warnings can be ignored
+*/
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
+  --color-submenu-background: var(--submenu-background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-accent-background: var(--primary-accent-background);
+  --color-primary-accent-foreground: var(--primary-accent-foreground);
+  --color-primary-accent: var(--primary-accent);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --radius: 0.625rem;
+  --background: #f8fafc; /* Pure white */
+  --submenu-background: #f1f5f9; /* Submenu background */
+  --foreground: #0f172a; /* Very dark gray (text) */
+  --card: #ffffff; /* Pure white */
+  --card-foreground: #252525; /* Very dark gray */
+  --popover: #ffffff; /* Pure white */
+  --popover-foreground: #252525; /* Very dark gray */
+  --primary: #2e8b57; /* Forest Green */
+  --primary-foreground: #ffffff; /* Off-white */
+  --primary-accent-background: #d5e8dd; /* Light Green */
+  --primary-accent-foreground: #252525; /* Dark text on light green */
+  --primary-accent-foreground-hover: #6eaf8a; /* Dark text on light green */
+  --secondary: #4ade80; /* Light Green */
+  --secondary-foreground: #1d231f; /* Dark green text */
+  --muted: #f7f7f7; /* Very light gray */
+  --muted-foreground: #8e8e8e; /* Medium gray */
+  --accent: #16a34a; /* Medium Green */
+  --accent-foreground: #ffffff; /* White text on green */
+  --destructive: #ef4444; /* Red (for errors/destructive actions) */
+  --border: #ebebeb; /* Light gray border */
+  --input: #ebebeb; /* Light gray border for inputs */
+  --ring: #b5b5b5; /* Gray for focus rings */
+  --radial-gradient-background: 250, 250, 250;
+  --solid-color-background: 15, 15, 15;
+  --overlay-color: 255, 255, 255;
+}
+
+.dark {
+  --background: #0a0f1a; /* Very dark gray (almost black) */
+  --submenu-background: #0f172a; /* Submenu background */
+  --foreground: #f8fafc; /* Off-white (text) */
+  --card: #353535; /* Dark gray card background */
+  --card-foreground: #fbfbfb; /* Off-white */
+  --popover: #353535; /* Dark gray */
+  --popover-foreground: #fbfbfb; /* Off-white */
+  --primary: #22c55e; /* Bright Green (stands out on dark) */
+  --primary-foreground: #0f172a; /* Dark slate */
+  --primary-accent-background: #133823; /* Very light green */
+  --primary-accent-foreground: #ffffff; /* Dark green text */
+  --primary-accent-foreground-hover: #6eaf8a; /* Dark text on light green */
+  --secondary: #16a34a; /* Medium Green */
+  --secondary-foreground: #ecfdf5; /* Very light green */
+  --muted: #374151; /* Dark gray */
+  --muted-foreground: #9ca3af; /* Medium gray */
+  --accent: #22c55e; /* Bright Green */
+  --accent-foreground: #0f172a; /* Dark slate */
+  --destructive: #ef4444; /* Red (same as light mode) */
+  --border: rgba(255, 255, 255, 0.1); /* Subtle white border */
+  --input: rgba(255, 255, 255, 0.15); /* Subtle white input border */
+  --ring: #8e8e8e; /* Medium gray for focus rings */
+  --chart-1: #8b5cf6; /* Purple */
+  --chart-2: #10b981; /* Green */
+  --chart-3: #f97316; /* Orange */
+  --chart-4: #d946ef; /* Magenta */
+  --chart-5: #f43f5e; /* Pink/Red */
+  --sidebar: #353535; /* Dark gray */
+  --sidebar-foreground: #fbfbfb; /* Off-white */
+  --sidebar-primary: #8b5cf6; /* Purple (accent) */
+  --sidebar-primary-foreground: #fbfbfb; /* Off-white */
+  --sidebar-accent: #454545; /* Medium-dark gray */
+  --sidebar-accent-foreground: #fbfbfb; /* Off-white */
+  --sidebar-border: rgba(255, 255, 255, 0.1); /* Subtle white border */
+  --sidebar-ring: #8e8e8e; /* Medium gray */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Align navigation menu content to left edge */
+  [data-slot="navigation-menu-content"] {
+    left: 0 !important;
+  }
+
+  /* Ensure viewport wrapper allows Radix to position correctly */
+  [data-slot="navigation-menu"]
+    > div:has([data-slot="navigation-menu-viewport"]) {
+    /* Let Radix set inline styles for positioning */
+    position: absolute;
+  }
+}
+
+.radial-gradient {
+  background: radial-gradient(
+      circle at 50% 0%,
+      rgba(var(--radial-gradient-background), 0.05) 0%,
+      transparent 60%
+    ),
+    rgb(var(--solid-color-background));
+}
+
+.linear-mask {
+  mask-image: linear-gradient(
+    -75deg,
+    white calc(var(--x) + 20%),
+    transparent calc(var(--x) + 30%),
+    white calc(var(--x) + 100%)
+  );
+  -webkit-mask-image: linear-gradient(
+    -75deg,
+    white calc(var(--x) + 20%),
+    transparent calc(var(--x) + 30%),
+    white calc(var(--x) + 100%)
+  );
+}
+
+.linear-overlay {
+  background-image: linear-gradient(
+    -75deg,
+    rgba(var(--overlay-color), 0.1) calc(var(--x) + 20%),
+    rgba(var(--overlay-color), 0.5) calc(var(--x) + 25%),
+    rgba(var(--overlay-color), 0.1) calc(var(--x) + 100%)
+  );
+  mask: linear-gradient(black, black) content-box, linear-gradient(black, black);
+  -webkit-mask: linear-gradient(black, black) content-box,
+    linear-gradient(black, black);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
 }
