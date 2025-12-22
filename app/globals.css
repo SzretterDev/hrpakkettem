@@ -11,6 +11,7 @@
   --color-background: var(--background);
   --color-submenu-background: var(--submenu-background);
   --color-foreground: var(--foreground);
+  --color-foreground-hover: var(--foreground-hover);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -55,7 +56,8 @@
   --radius: 0.625rem;
   --background: #f8fafc; /* Pure white */
   --submenu-background: #f1f5f9; /* Submenu background */
-  --foreground: #0f172a; /* Very dark gray (text) */
+  --foreground: #f8fafc; /* Very dark gray (text) */
+  --foreground-hover: #0f172a;
   --card: #ffffff; /* Pure white */
   --card-foreground: #252525; /* Very dark gray */
   --popover: #ffffff; /* Pure white */
@@ -124,10 +126,21 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow: hidden;
   }
 }
 
 @layer utilities {
+}
+
+/* Full-viewport hero background shared by navbar and hero */
+.hero-bg {
+  background-image: url("/hero-image.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  width: 100vw;
+  min-height: 100vh;
   /* Align navigation menu content to left edge */
   [data-slot="navigation-menu-content"] {
     left: 0 !important;
@@ -177,4 +190,31 @@
     linear-gradient(black, black);
   mask-composite: exclude;
   -webkit-mask-composite: xor;
+}
+
+@keyframes fast-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-fast-blink {
+  animation: fast-blink 1s infinite;
+}
+
+/* SplitText animation styles */
+.word {
+  display: inline-block;
+  position: relative;
+  white-space: pre-wrap;
+}
+
+.char {
+  display: inline-block;
+  position: relative;
 }

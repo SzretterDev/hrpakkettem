@@ -16,10 +16,10 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button 
-        variant="ghost" 
-        size="icon" 
-        className="size-9 hover:bg-primary-accent-background hover:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground"
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-9 hover:bg-primary/10 hover:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground"
       >
         <Sun className="size-4" />
       </Button>
@@ -30,7 +30,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="size-9 hover:bg-primary-accent-background hover:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground"
+      className="size-9 hover:bg-primary/10 hover:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       aria-label="Toggle theme"
     >
@@ -42,4 +42,3 @@ export function ThemeToggle() {
     </Button>
   );
 }
-

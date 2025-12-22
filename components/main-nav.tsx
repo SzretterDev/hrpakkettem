@@ -14,21 +14,57 @@ import {
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
+import ShinyButton from "./button-cta";
 
 const customNavigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium hover:!bg-transparent hover:!text-current focus:!bg-transparent focus:!text-current data-[state=open]:hover:!bg-transparent data-[state=open]:text-current data-[state=open]:focus:!bg-transparent data-[state=open]:bg-transparent data-[active=true]:hover:!bg-transparent data-[active=true]:focus:!bg-transparent data-[active=true]:!bg-transparent data-[active=true]:!text-current disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-ring/50 outline-none transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 relative z-10 dark:hover:!bg-transparent"
+  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium hover:!bg-transparent hover:!text-foreground-hover focus:!bg-transparent focus:!text-current data-[state=open]:hover:!bg-transparent data-[state=open]:text-current data-[state=open]:focus:!bg-transparent data-[state=open]:bg-transparent data-[active=true]:hover:!bg-transparent data-[active=true]:focus:!bg-transparent data-[active=true]:!bg-transparent data-[active=true]:!text-current disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-ring/50 outline-none transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 relative z-10 dark:hover:!bg-transparent"
 );
 
-export function MainNav() {
+export function MainNav({
+  enableShinyAnimation = false,
+}: {
+  enableShinyAnimation?: boolean;
+}) {
   const [hoveredItem, setHoveredItem] = useState<number | null>(null);
   const [pillPosition, setPillPosition] = useState({ left: 0, width: 0 });
+  const [shouldAnimate, setShouldAnimate] = useState(false);
+  const [isMouseInNav, setIsMouseInNav] = useState(false);
+  const [openSubmenu, setOpenSubmenu] = useState<string>("");
   const navRef = useRef<HTMLDivElement>(null);
+
+  const showPill = hoveredItem !== null || openSubmenu !== "";
+  const isActiveIndex = (index: number) => {
+    if (hoveredItem === index) return true;
+    if (openSubmenu === "packages" && index === 1) return true;
+    if (openSubmenu === "services" && index === 2) return true;
+    return false;
+  };
+  const getTriggerClass = (index: number) =>
+    cn(
+      customNavigationMenuTriggerStyle(),
+      isActiveIndex(index) ? "text-foreground-hover!" : ""
+    );
+
+  const handleNavMouseEnter = () => {
+    setIsMouseInNav(true);
+  };
+
+  const handleNavMouseLeave = () => {
+    setIsMouseInNav(false);
+    // Only clear when no submenu is open
+    if (openSubmenu === "") {
+      setHoveredItem(null);
+      setShouldAnimate(false);
+    }
+  };
 
   const handleMouseEnter = (index: number, element: HTMLElement) => {
     const navRect = navRef.current?.getBoundingClientRect();
     const itemRect = element.getBoundingClientRect();
 
     if (navRect) {
+      // Only animate if mouse is within nav area AND we're moving between items
+      setShouldAnimate(isMouseInNav && hoveredItem !== null);
       setHoveredItem(index);
       setPillPosition({
         left: itemRect.left - navRect.left,
@@ -38,7 +74,18 @@ export function MainNav() {
   };
 
   const handleMouseLeave = () => {
-    setHoveredItem(null);
+    // Don't clear hoveredItem here, let nav container handle it
+  };
+
+  const handleMenuValueChange = (value: string) => {
+    setOpenSubmenu(value);
+    // Sync hovered index with open submenu
+    if (value === "packages") setHoveredItem(1);
+    else if (value === "services") setHoveredItem(2);
+    else if (value === "" && !isMouseInNav) {
+      setHoveredItem(null);
+      setShouldAnimate(false);
+    }
   };
 
   return (
@@ -52,13 +99,25 @@ export function MainNav() {
 
       {/* Middle: Navigation */}
       <div className="flex-1 flex justify-center">
-        <NavigationMenu viewport={false}>
-          <div className="relative" ref={navRef}>
+        <NavigationMenu
+          viewport={false}
+          value={openSubmenu}
+          onValueChange={handleMenuValueChange}
+        >
+          <div
+            className="relative"
+            ref={navRef}
+            onMouseEnter={handleNavMouseEnter}
+            onMouseLeave={handleNavMouseLeave}
+          >
             {/* Animated Pill Background */}
             <div
               className={cn(
-                "absolute top-1/2 -translate-y-1/2 bg-primary-accent-background rounded-full transition-all duration-500 ease-out",
-                hoveredItem !== null ? "opacity-100" : "opacity-0"
+                "absolute top-1/2 -translate-y-1/2 bg-primary-accent-background/50 backdrop-blur-sm rounded-full ease-out",
+                showPill ? "opacity-100" : "opacity-0",
+                shouldAnimate
+                  ? "transition-all duration-400"
+                  : "transition-opacity duration-400"
               )}
               style={{
                 left: pillPosition.left,
@@ -70,10 +129,7 @@ export function MainNav() {
 
             <NavigationMenuList className="relative z-10">
               <NavigationMenuItem>
-                <NavigationMenuLink
-                  asChild
-                  className={customNavigationMenuTriggerStyle()}
-                >
+                <NavigationMenuLink asChild className={getTriggerClass(0)}>
                   <Link
                     href="/"
                     onMouseEnter={(e) => handleMouseEnter(0, e.currentTarget)}
@@ -84,41 +140,41 @@ export function MainNav() {
                 </NavigationMenuLink>
               </NavigationMenuItem>
 
-              <NavigationMenuItem>
+              <NavigationMenuItem value="packages">
                 <NavigationMenuTrigger
-                  className={customNavigationMenuTriggerStyle()}
+                  className={getTriggerClass(1)}
                   onMouseEnter={(e) => handleMouseEnter(1, e.currentTarget)}
                   onMouseLeave={handleMouseLeave}
                 >
                   HR Pakketten
                 </NavigationMenuTrigger>
-                <NavigationMenuContent className="left-0!">
+                <NavigationMenuContent className="left-0! bg-foreground/90! dark:bg-black/90! backdrop-blur-sm!">
                   <ul className="flex flex-col w-[200px] p-2">
                     <li>
-                      <NavigationMenuLink asChild>
+                      <NavigationMenuLink asChild className="font-medium">
                         <Link
                           href="/pakketten/basis"
-                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
+                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors text-foreground-hover hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
                         >
                           Basis Pakket
                         </Link>
                       </NavigationMenuLink>
                     </li>
                     <li>
-                      <NavigationMenuLink asChild>
+                      <NavigationMenuLink asChild className="font-medium">
                         <Link
                           href="/pakketten/premium"
-                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
+                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors text-foreground-hover hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
                         >
                           Premium Pakket
                         </Link>
                       </NavigationMenuLink>
                     </li>
                     <li>
-                      <NavigationMenuLink asChild>
+                      <NavigationMenuLink asChild className="font-medium">
                         <Link
                           href="/pakketten/standaard"
-                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
+                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors text-foreground-hover hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
                         >
                           Standard Pakket
                         </Link>
@@ -128,41 +184,41 @@ export function MainNav() {
                 </NavigationMenuContent>
               </NavigationMenuItem>
 
-              <NavigationMenuItem>
+              <NavigationMenuItem value="services">
                 <NavigationMenuTrigger
-                  className={customNavigationMenuTriggerStyle()}
+                  className={getTriggerClass(2)}
                   onMouseEnter={(e) => handleMouseEnter(2, e.currentTarget)}
                   onMouseLeave={handleMouseLeave}
                 >
                   Diensten
                 </NavigationMenuTrigger>
-                <NavigationMenuContent className="left-0!">
+                <NavigationMenuContent className="left-0! bg-foreground/90! backdrop-blur-sm">
                   <ul className="flex flex-col w-[200px] p-2">
                     <li>
-                      <NavigationMenuLink asChild>
+                      <NavigationMenuLink asChild className="font-medium">
                         <Link
                           href="/diensten/recruitment"
-                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
+                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors text-foreground-hover hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
                         >
                           Recruitment
                         </Link>
                       </NavigationMenuLink>
                     </li>
                     <li>
-                      <NavigationMenuLink asChild>
+                      <NavigationMenuLink asChild className="font-medium">
                         <Link
                           href="/diensten/opleiding"
-                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
+                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors text-foreground-hover hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
                         >
                           Opleiding
                         </Link>
                       </NavigationMenuLink>
                     </li>
                     <li>
-                      <NavigationMenuLink asChild>
+                      <NavigationMenuLink asChild className="font-medium">
                         <Link
                           href="/diensten/advies"
-                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
+                          className="block select-none rounded-md px-3 py-2 text-sm leading-none no-underline outline-none transition-colors text-foreground-hover hover:bg-primary-accent-background hover:text-primary-accent-foreground focus:bg-primary-accent-background focus:text-primary-accent-foreground dark:hover:bg-primary-accent-background dark:hover:text-primary-accent-foreground dark:focus:bg-primary-accent-background dark:focus:text-primary-accent-foreground"
                         >
                           HR Advies
                         </Link>
@@ -173,10 +229,7 @@ export function MainNav() {
               </NavigationMenuItem>
 
               <NavigationMenuItem>
-                <NavigationMenuLink
-                  asChild
-                  className={customNavigationMenuTriggerStyle()}
-                >
+                <NavigationMenuLink asChild className={getTriggerClass(3)}>
                   <Link
                     href="/over-ons"
                     onMouseEnter={(e) => handleMouseEnter(3, e.currentTarget)}
@@ -188,10 +241,7 @@ export function MainNav() {
               </NavigationMenuItem>
 
               <NavigationMenuItem>
-                <NavigationMenuLink
-                  asChild
-                  className={customNavigationMenuTriggerStyle()}
-                >
+                <NavigationMenuLink asChild className={getTriggerClass(4)}>
                   <Link
                     href="/contact"
                     onMouseEnter={(e) => handleMouseEnter(4, e.currentTarget)}
@@ -208,9 +258,9 @@ export function MainNav() {
 
       {/* Right: Theme Toggle and Login Button */}
       <div className="flex items-center gap-2">
-        <ThemeToggle />
+        {/* <ThemeToggle /> */}
 
-        <Button className="rounded-full px-6 py-2">Login</Button>
+        <ShinyButton enableAnimation={false} text="Login" />
       </div>
     </div>
   );
